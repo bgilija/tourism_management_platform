@@ -83,5 +83,3 @@
   - Distributed tracing via OpenTelemetry/Zipkin — trace requests across services
   - Log aggregation via Loki — centralized log storage
   - Grafana dashboards — metrics and log visualization
-
-  Iskopiraš ovo u `README.md` u root folderu novog repoa.
