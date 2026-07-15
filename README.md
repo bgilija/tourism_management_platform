@@ -1,78 +1,87 @@
-﻿# ps-project2-2025-26-tim_5
+﻿  # Tourism Management Platform
 
+  Microservices-based tourism platform — accommodation, booking, finance & adventure management. Built with Java, Spring
+  Boot, Spring Cloud, RabbitMQ, Docker, and Grafana observability stack.
 
-------- PORETANJE SA ENVIRONMENT VARIJABLAMA ----------------
+  ## Architecture
 
-build
+  The system consists of 10 independent microservices communicating via REST (OpenFeign) and async events (RabbitMQ),
+  fronted by a single API Gateway.
 
-docker build -t configservice:local .\ConfigService\
-docker build -t authservice:local   .\AuthService\
-docker build -t smestaj:local       .\smestaj\
-docker build -t odrzavanje:local    .\odrzavanje\
-docker build -t gateway:local       .\gatewayService\
+  | Service | Port | Description |
+  |---------|------|-------------|
+  | Config Service | 8888 | Centralized configuration server |
+  | Discovery Service | 8761 | Service registry (Netflix Eureka) |
+  | Gateway Service | 8083 | API Gateway & load balancer |
+  | Auth Service | 8085 | Authentication & authorization |
+  | Smestaj Service | 8081 | Accommodation units & reservations |
+  | Odrzavanje Service | 8082 | Maintenance work orders |
+  | Avanture Service | 8084 | Adventure activities & bookings |
+  | Vodici Service | 8087 | Tour guide management |
+  | Booking Service | 8084 | Reservation processing |
+  | Finance Service | 8086 | Invoices, payments & transactions |
 
+  ## Tech Stack
 
- ---1. ConfigService (no DB vars needed here) --- 
+  - **Backend:** Java 21, Spring Boot 3.x, Spring Cloud 2023/2025
+  - **Messaging:** RabbitMQ
+  - **Database:** MySQL 8.0 (per-service schema)
+  - **API Docs:** SpringDoc OpenAPI (Swagger)
+  - **Resilience:** Resilience4j (circuit breaker, rate limiter, retry)
+  - **Tracing:** OpenTelemetry + Zipkin
+  - **Logging:** Loki + Logback
+  - **Monitoring:** Grafana
+  - **Containerization:** Docker & Docker Compose
 
-docker run --rm --name configservice `
--p 8888:8888 `
-configservice:local
+  ## Prerequisites
 
---- 2. smestaj ---
+  - Docker & Docker Compose
+  - Java 21+
+  - Maven
 
-docker run --rm --name smestaj `
--p 8081:8081 `
--e SPRING_CONFIG_IMPORT="optional:configserver:http://host.docker.internal:8888" `
--e DB_HOST=host.docker.internal `
--e DB_USERNAME=root `
--e DB_PASSWORD=root `
-smestaj:local
+  ## Running the Project
 
---- 3. odrzavanje---
+  ### Docker Compose (recommended)
 
-docker run --rm --name odrzavanje `
--p 8082:8082 `
--e SPRING_CONFIG_IMPORT="optional:configserver:http://host.docker.internal:8888" `
--e DB_HOST=host.docker.internal `
--e DB_USERNAME=root `
--e DB_PASSWORD=root `
-odrzavanje:local
-
- --- 4. authservice ---
-
-docker run --rm --name authservice `
--p 8085:8085 `
--e SPRING_CONFIG_IMPORT="optional:configserver:http://host.docker.internal:8888" `
--e DB_HOST=host.docker.internal `
--e DB_USERNAME=root `
--e DB_PASSWORD=root `
-authservice:local
-
- --- 5. gateway ---
-
-docker run --rm --name gateway `
--p 8083:8083 `
--e SPRING_CONFIG_IMPORT="optional:configserver:http://host.docker.internal:8888" `
-gateway:local
-
-# Stop all containers
-
-docker stop configservice authservice smestaj odrzavanje gateway
-
-
-# Docker compose file
-
-  Build all images:
+  ```bash
+  # Build all images
   docker compose build
 
-  Start everything (one command):
+  # Start all services
   docker compose up
 
-  Or build + start in one shot:
+  # Build and start in one shot
   docker compose up --build
 
-  Stop everything:
+  # Run in background
+  docker compose up -d
+
+  # Stop everything
   docker compose down
 
-  Run in background (detached):
-  docker compose up -d
+  Access Points
+
+  ┌─────────────────────┬───────────────────────────────────────┐
+  │       Service       │                  URL                  │
+  ├─────────────────────┼───────────────────────────────────────┤
+  │ API Gateway         │ http://localhost:8083                 │
+  ├─────────────────────┼───────────────────────────────────────┤
+  │ Eureka Dashboard    │ http://localhost:8761                 │
+  ├─────────────────────┼───────────────────────────────────────┤
+  │ Grafana             │ http://localhost:3000                 │
+  ├─────────────────────┼───────────────────────────────────────┤
+  │ Zipkin              │ http://localhost:9411                 │
+  ├─────────────────────┼───────────────────────────────────────┤
+  │ RabbitMQ Management │ http://localhost:15672                │
+  ├─────────────────────┼───────────────────────────────────────┤
+  │ Swagger (Smestaj)   │ http://localhost:8081/swagger-ui.html │
+  └─────────────────────┴───────────────────────────────────────┘
+
+  Observability
+
+  All services are instrumented with:
+  - Distributed tracing via OpenTelemetry/Zipkin — trace requests across services
+  - Log aggregation via Loki — centralized log storage
+  - Grafana dashboards — metrics and log visualization
+
+  Iskopiraš ovo u `README.md` u root folderu novog repoa.
